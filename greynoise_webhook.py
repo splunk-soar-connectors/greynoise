@@ -45,7 +45,11 @@ def create_error_response(status_code: int, error: str, message: str) -> dict[st
     Returns:
         A dictionary with the response status code, headers and content
     """
-    return {"status_code": status_code, "headers": [CONTENT_TYPE_HEADER], "content": json.dumps({"error": error, "message": message})}
+    return {
+        "status_code": status_code,
+        "headers": [CONTENT_TYPE_HEADER],
+        "content": json.dumps({"error": error, "message": message}),
+    }
 
 
 def create_success_response(container_id: int, artifact_ids: list[int]) -> dict[str, Any]:
@@ -62,7 +66,9 @@ def create_success_response(container_id: int, artifact_ids: list[int]) -> dict[
     return {
         "status_code": HTTP_OK,
         "headers": [CONTENT_TYPE_HEADER],
-        "content": json.dumps({"container_id": container_id, "artifact_ids": artifact_ids, "status": "success"}),
+        "content": json.dumps(
+            {"container_id": container_id, "artifact_ids": artifact_ids, "status": "success"}
+        ),
     }
 
 
@@ -79,18 +85,24 @@ def validate_request(method: str, body: str) -> tuple[dict[str, Any] | None, dic
     """
     # Validate request method
     if method.lower() != "post":
-        return None, create_error_response(HTTP_METHOD_NOT_ALLOWED, "Method not allowed", "Only POST requests are supported")
+        return None, create_error_response(
+            HTTP_METHOD_NOT_ALLOWED, "Method not allowed", "Only POST requests are supported"
+        )
 
     # Parse and validate the incoming JSON data
     try:
         data = json.loads(body)
     except json.JSONDecodeError as e:
         logger.error(f"Invalid JSON in request body: {e}")
-        return None, create_error_response(HTTP_BAD_REQUEST, "Invalid JSON", f"Request body contains invalid JSON: {e}")
+        return None, create_error_response(
+            HTTP_BAD_REQUEST, "Invalid JSON", f"Request body contains invalid JSON: {e}"
+        )
 
     # Validate expected data format
     if not data:
-        return None, create_error_response(HTTP_BAD_REQUEST, "Empty data", "Request body contains empty JSON data")
+        return None, create_error_response(
+            HTTP_BAD_REQUEST, "Empty data", "Request body contains empty JSON data"
+        )
 
     return data, None
 
@@ -158,7 +170,10 @@ def convert_to_cef_fields(data: dict[str, Any]) -> dict[str, Any]:
     Returns:
         A dictionary containing the CEF fields
     """
-    cef_fields = {k.split("_")[0] + "".join(word.capitalize() for word in k.split("_")[1:]): v for k, v in data.items()}
+    cef_fields = {
+        k.split("_")[0] + "".join(word.capitalize() for word in k.split("_")[1:]): v
+        for k, v in data.items()
+    }
     return cef_fields
 
 
@@ -179,7 +194,12 @@ def convert_activity_state(state_data: dict[str, Any] | None) -> str:
     return "Recent activity" if state_data.get("activity_seen", False) else "No recent activity"
 
 
-def create_alert_container(alert_metadata: dict[str, Any], alert_timestamp: str, soar_rest_client: Any, container_label: str) -> int:
+def create_alert_container(
+    alert_metadata: dict[str, Any],
+    alert_timestamp: str,
+    soar_rest_client: Any,
+    container_label: str,
+) -> int:
     """
     Create and save a container object in the SOAR platform.
 
@@ -229,7 +249,11 @@ def create_alert_container(alert_metadata: dict[str, Any], alert_timestamp: str,
 
 
 def create_alert_artifacts(
-    container_id: int, alert_metadata: dict[str, Any], alert_ip_data: list[dict[str, Any]], soar_rest_client: Any, container_label: str
+    container_id: int,
+    alert_metadata: dict[str, Any],
+    alert_ip_data: list[dict[str, Any]],
+    soar_rest_client: Any,
+    container_label: str,
 ) -> list[int]:
     """
     Create and save artifacts on the SOAR platform.
@@ -291,7 +315,9 @@ def create_alert_artifacts(
     return artifact_ids
 
 
-def process_alert(alert: dict[str, Any], soar_rest_client: Any, container_label: str) -> tuple[int, list[int]]:
+def process_alert(
+    alert: dict[str, Any], soar_rest_client: Any, container_label: str
+) -> tuple[int, list[int]]:
     """
     Process a single alert from the webhook data.
 
@@ -309,13 +335,23 @@ def process_alert(alert: dict[str, Any], soar_rest_client: Any, container_label:
     alert_ip_data = alert.get("data", [])
 
     # Add links to metadata
-    alert_metadata.update({"viz_link": alert.get("viz_link"), "query_link": alert.get("query_link"), "alert_link": alert.get("alert_link")})
+    alert_metadata.update(
+        {
+            "viz_link": alert.get("viz_link"),
+            "query_link": alert.get("query_link"),
+            "alert_link": alert.get("alert_link"),
+        }
+    )
 
     # Create container and get container ID
-    container_id = create_alert_container(alert_metadata, alert_timestamp, soar_rest_client, container_label)
+    container_id = create_alert_container(
+        alert_metadata, alert_timestamp, soar_rest_client, container_label
+    )
 
     # Create artifacts and get artifact IDs
-    artifact_ids = create_alert_artifacts(container_id, alert_metadata, alert_ip_data, soar_rest_client, container_label)
+    artifact_ids = create_alert_artifacts(
+        container_id, alert_metadata, alert_ip_data, soar_rest_client, container_label
+    )
 
     return container_id, artifact_ids
 
@@ -351,8 +387,12 @@ def create_feed_container(feed_timestamp: str, soar_rest_client: Any, container_
 
         if response.json().get("count") > 0:
             # Container with same name exists in provided label
-            container_id = response.json().get("data")[-1].get("id")  # Return the last container ID, which will be the most recent
-            logger.info(f"Using existing container for GreyNoise feed for date: {date}, ID: {container_id}")
+            container_id = (
+                response.json().get("data")[-1].get("id")
+            )  # Return the last container ID, which will be the most recent
+            logger.info(
+                f"Using existing container for GreyNoise feed for date: {date}, ID: {container_id}"
+            )
             return container_id
 
         logger.info(f"Creating new container for GreyNoise feed for date: {date}")
@@ -379,7 +419,9 @@ def create_feed_container(feed_timestamp: str, soar_rest_client: Any, container_
 
 
 # Refactored artifact creation functions to reduce code duplication
-def _create_artifact_base(container_id: int, name: str, container_label: str, severity: str | None, tags: list[str]) -> dict[str, Any]:
+def _create_artifact_base(
+    container_id: int, name: str, container_label: str, severity: str | None, tags: list[str]
+) -> dict[str, Any]:
     """
     Create the base structure for an artifact.
 
@@ -407,7 +449,9 @@ def _create_artifact_base(container_id: int, name: str, container_label: str, se
     return artifact
 
 
-def create_feed_ip_artifact(container_id: int, feed: dict[str, Any], soar_rest_client: Any, container_label: str) -> int:
+def create_feed_ip_artifact(
+    container_id: int, feed: dict[str, Any], soar_rest_client: Any, container_label: str
+) -> int:
     """
     Create and save an IP artifact on the SOAR platform.
 
@@ -466,7 +510,9 @@ def create_feed_ip_artifact(container_id: int, feed: dict[str, Any], soar_rest_c
         raise
 
 
-def create_feed_cve_artifact(container_id: int, feed: dict[str, Any], soar_rest_client: Any, container_label: str) -> int:
+def create_feed_cve_artifact(
+    container_id: int, feed: dict[str, Any], soar_rest_client: Any, container_label: str
+) -> int:
     """
     Create and save a CVE artifact on the SOAR platform.
 
@@ -505,8 +551,12 @@ def create_feed_cve_artifact(container_id: int, feed: dict[str, Any], soar_rest_
             "oldState": convert_activity_state(old_state),
             "newState": convert_activity_state(new_state),
             "timestamp": formatted_timestamp,
-            "oldCveStats": convert_to_cef_fields({k: v for k, v in old_state.items() if k != "activity_seen"}),
-            "newCveStats": convert_to_cef_fields({k: v for k, v in new_state.items() if k != "activity_seen"}),
+            "oldCveStats": convert_to_cef_fields(
+                {k: v for k, v in old_state.items() if k != "activity_seen"}
+            ),
+            "newCveStats": convert_to_cef_fields(
+                {k: v for k, v in new_state.items() if k != "activity_seen"}
+            ),
         }
 
         artifact["cef_types"] = {
@@ -529,7 +579,9 @@ def create_feed_cve_artifact(container_id: int, feed: dict[str, Any], soar_rest_
         raise
 
 
-def process_feed(feed: dict[str, Any], soar_rest_client: Any, container_label: str) -> tuple[int, int]:
+def process_feed(
+    feed: dict[str, Any], soar_rest_client: Any, container_label: str
+) -> tuple[int, int]:
     """
     Process a single feed from the webhook data.
 
@@ -552,9 +604,13 @@ def process_feed(feed: dict[str, Any], soar_rest_client: Any, container_label: s
         container_id = create_feed_container(feed_timestamp, soar_rest_client, container_label)
 
         if feed_event_type == GREYNOISE_FEED_IP_EVENT_TYPE:
-            artifact_id = create_feed_ip_artifact(container_id, feed, soar_rest_client, container_label)
+            artifact_id = create_feed_ip_artifact(
+                container_id, feed, soar_rest_client, container_label
+            )
         elif feed_event_type == GREYNOISE_FEED_CVE_EVENT_TYPE:
-            artifact_id = create_feed_cve_artifact(container_id, feed, soar_rest_client, container_label)
+            artifact_id = create_feed_cve_artifact(
+                container_id, feed, soar_rest_client, container_label
+            )
         else:
             logger.warning(f"Unknown feed event type: {feed_event_type}")
             artifact_id = 0  # No artifact created
@@ -602,7 +658,9 @@ def handle_webhook(
     if validated_data.get("alert"):
         # If request has alert key, process it as a alert
         logger.info("Received webhook request for alert from GreyNoise")
-        container_id, artifact_ids = process_alert(validated_data, soar_rest_client, container_label)
+        container_id, artifact_ids = process_alert(
+            validated_data, soar_rest_client, container_label
+        )
 
     if validated_data.get("event_type"):
         # If request has event_type key, process it as a event

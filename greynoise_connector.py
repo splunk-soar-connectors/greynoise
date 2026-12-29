@@ -79,23 +79,34 @@ class GreyNoiseConnector(BaseConnector):
             try:
                 if not float(parameter).is_integer():
                     return (
-                        action_result.set_status(phantom.APP_ERROR, VALID_INTEGER_MESSAGE.format(key=key)),
+                        action_result.set_status(
+                            phantom.APP_ERROR, VALID_INTEGER_MESSAGE.format(key=key)
+                        ),
                         None,
                     )
 
                 parameter = int(parameter)
             except Exception:
                 return (
-                    action_result.set_status(phantom.APP_ERROR, VALID_INTEGER_MESSAGE.format(key=key)),
+                    action_result.set_status(
+                        phantom.APP_ERROR, VALID_INTEGER_MESSAGE.format(key=key)
+                    ),
                     None,
                 )
             if parameter < 0:
                 return (
-                    action_result.set_status(phantom.APP_ERROR, NON_NEGATIVE_INTEGER_MESSAGE.format(key=key)),
+                    action_result.set_status(
+                        phantom.APP_ERROR, NON_NEGATIVE_INTEGER_MESSAGE.format(key=key)
+                    ),
                     None,
                 )
             if not allow_zero and parameter == 0:
-                return (action_result.set_status(phantom.APP_ERROR, NON_NEGATIVE_INTEGER_MESSAGE.format(key=key)), None)
+                return (
+                    action_result.set_status(
+                        phantom.APP_ERROR, NON_NEGATIVE_INTEGER_MESSAGE.format(key=key)
+                    ),
+                    None,
+                )
 
         return phantom.APP_SUCCESS, parameter
 
@@ -124,7 +135,9 @@ class GreyNoiseConnector(BaseConnector):
                     filtered_fields_list.append(value)
 
             if not filtered_fields_list:
-                return action_result.set_status(phantom.APP_ERROR, GREYNOISE_ERROR_INVALID_FIELDS.format(field=key)), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, GREYNOISE_ERROR_INVALID_FIELDS.format(field=key)
+                ), None
             return phantom.APP_SUCCESS, ",".join(filtered_fields_list)
         return phantom.APP_SUCCESS, field
 
@@ -162,7 +175,10 @@ class GreyNoiseConnector(BaseConnector):
         """
 
         if field not in TIMELINE_VALUE_LIST:
-            action_result.set_status(phantom.APP_ERROR, f"Invalid field parameter. Must be one of: {', '.join(TIMELINE_VALUE_LIST)}")
+            action_result.set_status(
+                phantom.APP_ERROR,
+                f"Invalid field parameter. Must be one of: {', '.join(TIMELINE_VALUE_LIST)}",
+            )
             return False
 
         return True
@@ -178,9 +194,13 @@ class GreyNoiseConnector(BaseConnector):
             message = f"{ERROR_MESSAGE}: {self._get_error_message_from_exception(e)}"
             return action_result, query_success, message
 
-        business_service_intelligence = result_data.get("business_service_intelligence", {}).get("found", False)
+        business_service_intelligence = result_data.get("business_service_intelligence", {}).get(
+            "found", False
+        )
         trust_level = result_data.get("business_service_intelligence", {}).get("trust_level", "")
-        internet_scanner_intelligence = result_data.get("internet_scanner_intelligence", {}).get("found", False)
+        internet_scanner_intelligence = result_data.get("internet_scanner_intelligence", {}).get(
+            "found", False
+        )
 
         try:
             if trust_level:
@@ -229,14 +249,18 @@ class GreyNoiseConnector(BaseConnector):
         try:
             results = self._api_client.test_connection()
         except Exception as e:
-            self.save_progress(f"Test Connectivity Failed with error: {self._get_error_message_from_exception(e)}")
+            self.save_progress(
+                f"Test Connectivity Failed with error: {self._get_error_message_from_exception(e)}"
+            )
             return action_result.set_status(phantom.APP_ERROR)
 
         self.save_progress(TEST_CONNECTIVITY_SUCCESS_MESSAGE)
         return action_result.set_status(phantom.APP_SUCCESS)
 
     def _lookup_ip(self, param):
-        self.save_progress(GREYNOISE_ACTION_HANDLER_MESSAGE.format(identifier=self.get_action_identifier()))
+        self.save_progress(
+            GREYNOISE_ACTION_HANDLER_MESSAGE.format(identifier=self.get_action_identifier())
+        )
         action_result = self.add_action_result(ActionResult(dict(param)))
 
         # Extract required parameter
@@ -254,7 +278,9 @@ class GreyNoiseConnector(BaseConnector):
         return action_result.set_status(phantom.APP_SUCCESS, LOOKUP_IP_SUCCESS_MESSAGE)
 
     def _ip_reputation(self, param):
-        self.save_progress(GREYNOISE_ACTION_HANDLER_MESSAGE.format(identifier=self.get_action_identifier()))
+        self.save_progress(
+            GREYNOISE_ACTION_HANDLER_MESSAGE.format(identifier=self.get_action_identifier())
+        )
         action_result = self.add_action_result(ActionResult(dict(param)))
 
         # Extract required parameter
@@ -272,10 +298,14 @@ class GreyNoiseConnector(BaseConnector):
         return action_result.set_status(phantom.APP_ERROR, message)
 
     def _get_cve_details(self, param):
-        self.save_progress(GREYNOISE_ACTION_HANDLER_MESSAGE.format(identifier=self.get_action_identifier()))
+        self.save_progress(
+            GREYNOISE_ACTION_HANDLER_MESSAGE.format(identifier=self.get_action_identifier())
+        )
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        action_result, query_success, message = self._query_greynoise_cve(param["cve_id"], action_result)
+        action_result, query_success, message = self._query_greynoise_cve(
+            param["cve_id"], action_result
+        )
 
         if query_success:
             return action_result.set_status(phantom.APP_SUCCESS, message)
@@ -301,7 +331,9 @@ class GreyNoiseConnector(BaseConnector):
         return action_result, query_success, message
 
     def _gnql_query(self, param, is_poll=False, action_result=None):
-        self.save_progress(GREYNOISE_ACTION_HANDLER_MESSAGE.format(identifier=self.get_action_identifier()))
+        self.save_progress(
+            GREYNOISE_ACTION_HANDLER_MESSAGE.format(identifier=self.get_action_identifier())
+        )
         if not is_poll:
             action_result = self.add_action_result(ActionResult(dict(param)))
 
@@ -310,7 +342,9 @@ class GreyNoiseConnector(BaseConnector):
             quick = param.get("quick", False)
             query = param.get("query")
 
-            ret_val, item_size = self._validate_integer(action_result, param.get("size", DEFAULT_SIZE_FOR_GNQL_QUERY), SIZE_ACTION_PARAM)
+            ret_val, item_size = self._validate_integer(
+                action_result, param.get("size", DEFAULT_SIZE_FOR_GNQL_QUERY), SIZE_ACTION_PARAM
+            )
             if phantom.is_fail(ret_val):
                 return action_result.get_status()
             message = ""
@@ -323,7 +357,9 @@ class GreyNoiseConnector(BaseConnector):
                 else:
                     if results.get("data", []):
                         for ip_info in results.get("data", []):
-                            trust_level = ip_info.get("business_service_intelligence", {}).get("trust_level", "")
+                            trust_level = ip_info.get("business_service_intelligence", {}).get(
+                                "trust_level", ""
+                            )
                             ip_info["trust_level"] = TRUST_LEVELS.get(str(trust_level), trust_level)
                             ip_info["visualization"] = VISUALIZATION_URL.format(ip=ip_info["ip"])
                     action_result.add_data(results)
@@ -356,7 +392,9 @@ class GreyNoiseConnector(BaseConnector):
                         break  # We've collected enough data
 
                 # Make API call
-                api_response = self._api_client.query(query=query, size=page_size, exclude_raw=exclude_raw, quick=quick, scroll=scroll)
+                api_response = self._api_client.query(
+                    query=query, size=page_size, exclude_raw=exclude_raw, quick=quick, scroll=scroll
+                )
 
                 # Extract data and metadata
                 current_data = api_response.get("data", [])
@@ -392,7 +430,9 @@ class GreyNoiseConnector(BaseConnector):
         return phantom.APP_SUCCESS, query_response, message
 
     def _lookup_ip_timeline(self, param):
-        self.save_progress(GREYNOISE_ACTION_HANDLER_MESSAGE.format(identifier=self.get_action_identifier()))
+        self.save_progress(
+            GREYNOISE_ACTION_HANDLER_MESSAGE.format(identifier=self.get_action_identifier())
+        )
         action_result = self.add_action_result(ActionResult(dict(param)))
         # Extract required parameter
         ip = param["ip"]
@@ -421,7 +461,9 @@ class GreyNoiseConnector(BaseConnector):
         return action_result.set_status(phantom.APP_SUCCESS, NOISE_IP_TIMELINE_SUCCESS_MESSAGE)
 
     def _lookup_ips(self, param):
-        self.save_progress(GREYNOISE_ACTION_HANDLER_MESSAGE.format(identifier=self.get_action_identifier()))
+        self.save_progress(
+            GREYNOISE_ACTION_HANDLER_MESSAGE.format(identifier=self.get_action_identifier())
+        )
         action_result = self.add_action_result(ActionResult(dict(param)))
 
         ret_val, ips = self._validate_comma_separated_ips(action_result, param["ips"], "ips")
@@ -447,7 +489,9 @@ class GreyNoiseConnector(BaseConnector):
         else:
             on_poll_size = config.get("on_poll_size", DEFAULT_SIZE_FOR_ON_POLL)
             # Validate 'on_poll_size' config parameter
-            ret_val, on_poll_size = self._validate_integer(action_result, on_poll_size, ONPOLL_SIZE_CONFIG_PARAM)
+            ret_val, on_poll_size = self._validate_integer(
+                action_result, on_poll_size, ONPOLL_SIZE_CONFIG_PARAM
+            )
             if phantom.is_fail(ret_val):
                 return action_result.get_status()
             param["size"] = on_poll_size
@@ -469,17 +513,26 @@ class GreyNoiseConnector(BaseConnector):
             container = {}
             container["name"] = f"GreyNoise Alert - {ip}"
             self.save_progress(f"Creating container for IP: {ip}")
-            classification = result.get("internet_scanner_intelligence", {}).get("classification", "")
+            classification = result.get("internet_scanner_intelligence", {}).get(
+                "classification", ""
+            )
             container_severity = SEVERITY_MAP.get(classification)
             # if classification is empty then the severty of the container will be MEDIUM by default
             container["severity"] = container_severity
-            container["description"] = f"Container was generated due to an on poll action with the query - {param['query']}"
+            container["description"] = (
+                f"Container was generated due to an on poll action with the query - {param['query']}"
+            )
 
             ret_val, message, cid = self.save_container(container)
             if phantom.is_fail(ret_val):
                 self.save_progress(f"Error saving container: {message}")
                 self.debug_print(f"Error saving container: {message} -- CID: {cid}")
-            artifact = {"cef": result, "name": "Observed Details", "severity": container_severity, "container_id": cid}
+            artifact = {
+                "cef": result,
+                "name": "Observed Details",
+                "severity": container_severity,
+                "container_id": cid,
+            }
 
             create_artifact_status, create_artifact_message, _ = self.save_artifact(artifact)
             if phantom.is_fail(create_artifact_status):
@@ -532,10 +585,14 @@ class GreyNoiseConnector(BaseConnector):
         self.set_validator("ip", self._is_valid_ip)
 
         try:
-            api_config = APIConfig(api_key=self._api_key, timeout=30, integration_name=self._integration_name)
+            api_config = APIConfig(
+                api_key=self._api_key, timeout=30, integration_name=self._integration_name
+            )
             self._api_client = GreyNoise(api_config)
         except Exception as e:
-            return self.set_status(phantom.APP_ERROR, f"{ERROR_MESSAGE}: {self._get_error_message_from_exception(e)}")
+            return self.set_status(
+                phantom.APP_ERROR, f"{ERROR_MESSAGE}: {self._get_error_message_from_exception(e)}"
+            )
 
         self.save_progress("Session initialized successfully")
 
@@ -560,7 +617,9 @@ if __name__ == "__main__":
     argparser.add_argument("input_test_json", help="Input Test JSON file")
     argparser.add_argument("-u", "--username", help="username", required=False)
     argparser.add_argument("-p", "--password", help="password", required=False)
-    argparser.add_argument("-v", "--verify", action="store_true", help="verify", required=False, default=False)
+    argparser.add_argument(
+        "-v", "--verify", action="store_true", help="verify", required=False, default=False
+    )
 
     args = argparser.parse_args()
     verify = args.verify
@@ -592,7 +651,13 @@ if __name__ == "__main__":
             headers["Referer"] = login_url
 
             print("Logging into Platform to get the session id")
-            r2 = requests.post(login_url, verify=verify, data=data, headers=headers, timeout=GREYNOISE_DEFAULT_TIMEOUT)
+            r2 = requests.post(
+                login_url,
+                verify=verify,
+                data=data,
+                headers=headers,
+                timeout=GREYNOISE_DEFAULT_TIMEOUT,
+            )
             session_id = r2.cookies["sessionid"]
         except Exception as e:
             print("Unable to get session id from the platform. Error: " + str(e))

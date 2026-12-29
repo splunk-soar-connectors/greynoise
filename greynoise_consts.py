@@ -32,7 +32,9 @@ NON_NEGATIVE_INTEGER_MESSAGE = "Please provide a valid non-negative integer valu
 NON_NEG_NON_ZERO_INT_MESSAGE = "Please provide a valid non-zero positive integer value in the {key}"
 
 # exception handling
-ERROR_MESSAGE_UNAVAILABLE = "Error message unavailable. Please check the asset configuration and|or action parameters"
+ERROR_MESSAGE_UNAVAILABLE = (
+    "Error message unavailable. Please check the asset configuration and|or action parameters"
+)
 
 ERROR_MESSAGE = "Error occurred making API request"
 INTERNAL_IP_ERROR_MESSAGE = "Error occurred, IP is an internal IP"
@@ -80,5 +82,7 @@ TEST_CONNECTIVITY_SUCCESS_MESSAGE = "Test Connectivity Passed"
 GET_CVE_DETAILS_SUCCESS_MESSAGE = "Get CVE Details action successfully completed"
 GNQL_QUERY_SUCCESS_MESSAGE = "GNQL Query action successfully completed"
 NOISE_IP_TIMELINE_SUCCESS_MESSAGE = "Noise IP Timeline action successfully completed"
-ON_POLL_DEFAULT_QUERY_ERROR_MESSAGE = "Default on poll query unchanged, please enter a valid GNQL query"
+ON_POLL_DEFAULT_QUERY_ERROR_MESSAGE = (
+    "Default on poll query unchanged, please enter a valid GNQL query"
+)
 NO_DATA_FOUND_MESSAGE = "No Data Found"

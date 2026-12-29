@@ -25,7 +25,9 @@ def _join_tag_names(tags):
     return ", ".join(names)
 
 
-def format_timestamp(timestamp_str, input_format="%Y-%m-%dT%H:%M:%SZ", output_format="%Y-%m-%d %H:%M:%S"):
+def format_timestamp(
+    timestamp_str, input_format="%Y-%m-%dT%H:%M:%SZ", output_format="%Y-%m-%d %H:%M:%S"
+):
     """Helper function to format timestamps consistently."""
     try:
         # Handle timestamps with nanosecond precision by stripping everything after the second
@@ -159,7 +161,9 @@ def display_view_noise_ip_timeline(provides, all_app_runs, context):
                     if "metadata" in item:
                         for time_field in ["start", "end"]:
                             if time_field in item["metadata"]:
-                                item["metadata"][time_field] = format_timestamp(item["metadata"][time_field])
+                                item["metadata"][time_field] = format_timestamp(
+                                    item["metadata"][time_field]
+                                )
 
                     # Format timestamps in results
                     if "results" in item:
