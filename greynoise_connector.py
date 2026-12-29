@@ -247,7 +247,7 @@ class GreyNoiseConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
 
         try:
-            results = self._api_client.test_connection()
+            _results = self._api_client.test_connection()
         except Exception as e:
             self.save_progress(
                 f"Test Connectivity Failed with error: {self._get_error_message_from_exception(e)}"
