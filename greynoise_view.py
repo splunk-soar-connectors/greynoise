@@ -34,7 +34,7 @@ def format_timestamp(
         if "." in timestamp_str:
             timestamp_str = timestamp_str.split(".")[0] + "Z"
         return datetime.strptime(timestamp_str, input_format).strftime(output_format)
-    except Exception as e:
+    except Exception:
         return timestamp_str  # Return original if parsing fails
 
 

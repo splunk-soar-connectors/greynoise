@@ -28,7 +28,6 @@ from phantom_common.install_info import get_verify_ssl_setting
 
 from greynoise_consts import *
 
-
 # Initialize logging
 logger = logging.getLogger("app_interface")
 
