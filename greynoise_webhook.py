@@ -26,7 +26,7 @@ from typing import Any
 
 from phantom_common.install_info import get_verify_ssl_setting
 
-from greynoise_consts import *
+import greynoise_consts as consts
 
 # Initialize logging
 logger = logging.getLogger("app_interface")
@@ -46,7 +46,7 @@ def create_error_response(status_code: int, error: str, message: str) -> dict[st
     """
     return {
         "status_code": status_code,
-        "headers": [CONTENT_TYPE_HEADER],
+        "headers": [consts.CONTENT_TYPE_HEADER],
         "content": json.dumps({"error": error, "message": message}),
     }
 
@@ -63,8 +63,8 @@ def create_success_response(container_id: int, artifact_ids: list[int]) -> dict[
         A dictionary with the response status code, headers and content
     """
     return {
-        "status_code": HTTP_OK,
-        "headers": [CONTENT_TYPE_HEADER],
+        "status_code": consts.HTTP_OK,
+        "headers": [consts.CONTENT_TYPE_HEADER],
         "content": json.dumps(
             {"container_id": container_id, "artifact_ids": artifact_ids, "status": "success"}
         ),
@@ -85,7 +85,7 @@ def validate_request(method: str, body: str) -> tuple[dict[str, Any] | None, dic
     # Validate request method
     if method.lower() != "post":
         return None, create_error_response(
-            HTTP_METHOD_NOT_ALLOWED, "Method not allowed", "Only POST requests are supported"
+            consts.HTTP_METHOD_NOT_ALLOWED, "Method not allowed", "Only POST requests are supported"
         )
 
     # Parse and validate the incoming JSON data
@@ -94,13 +94,13 @@ def validate_request(method: str, body: str) -> tuple[dict[str, Any] | None, dic
     except json.JSONDecodeError as e:
         logger.error(f"Invalid JSON in request body: {e}")
         return None, create_error_response(
-            HTTP_BAD_REQUEST, "Invalid JSON", f"Request body contains invalid JSON: {e}"
+            consts.HTTP_BAD_REQUEST, "Invalid JSON", f"Request body contains invalid JSON: {e}"
         )
 
     # Validate expected data format
     if not data:
         return None, create_error_response(
-            HTTP_BAD_REQUEST, "Empty data", "Request body contains empty JSON data"
+            consts.HTTP_BAD_REQUEST, "Empty data", "Request body contains empty JSON data"
         )
 
     return data, None
@@ -156,7 +156,7 @@ def determine_severity(classification: str) -> str:
     Returns:
         A severity string (high, medium, or low)
     """
-    return SEVERITY_MAP.get(classification.lower())
+    return consts.SEVERITY_MAP.get(classification.lower())
 
 
 def convert_to_cef_fields(data: dict[str, Any]) -> dict[str, Any]:
@@ -226,7 +226,7 @@ def create_alert_container(
             "name": container_name,
             "description": f"GreyNoise alert for {alert_name}",
             "label": container_label,
-            "tags": [GREYNOISE_ALERT_TAG],
+            "tags": [consts.GREYNOISE_ALERT_TAG],
         }
 
         # Send API request to create container
@@ -290,7 +290,7 @@ def create_alert_artifacts(
                     "ip": ["ip"],
                     "sourceAddress": ["ip"],
                 },
-                "tags": [GREYNOISE_ALERT_TAG],
+                "tags": [consts.GREYNOISE_ALERT_TAG],
             }
 
             # Send API request to create artifact
@@ -400,7 +400,7 @@ def create_feed_container(feed_timestamp: str, soar_rest_client: Any, container_
             "name": container_name,
             "description": f"GreyNoise feed for date: {date}",
             "label": container_label,
-            "tags": [GREYNOISE_FEED_TAG],
+            "tags": [consts.GREYNOISE_FEED_TAG],
         }
         response = soar_rest_client.session.post(
             f"{soar_rest_client.base_url}/container",
@@ -476,7 +476,7 @@ def create_feed_ip_artifact(
             name=f"IP Artifact: {ip}",
             container_label=container_label,
             severity=determine_severity(feed.get("new_state")),
-            tags=[GREYNOISE_FEED_TAG, GREYNOISE_FEED_IP_TAG],
+            tags=[consts.GREYNOISE_FEED_TAG, consts.GREYNOISE_FEED_IP_TAG],
         )
 
         # Add IP-specific CEF fields
@@ -537,7 +537,7 @@ def create_feed_cve_artifact(
             name=f"CVE Artifact: {cve}",
             container_label=container_label,
             severity=None,  # CVEs don't have severity in this context
-            tags=[GREYNOISE_FEED_TAG, GREYNOISE_FEED_CVE_TAG],
+            tags=[consts.GREYNOISE_FEED_TAG, consts.GREYNOISE_FEED_CVE_TAG],
         )
 
         # Process state data safely
@@ -602,11 +602,11 @@ def process_feed(
 
         container_id = create_feed_container(feed_timestamp, soar_rest_client, container_label)
 
-        if feed_event_type == GREYNOISE_FEED_IP_EVENT_TYPE:
+        if feed_event_type == consts.GREYNOISE_FEED_IP_EVENT_TYPE:
             artifact_id = create_feed_ip_artifact(
                 container_id, feed, soar_rest_client, container_label
             )
-        elif feed_event_type == GREYNOISE_FEED_CVE_EVENT_TYPE:
+        elif feed_event_type == consts.GREYNOISE_FEED_CVE_EVENT_TYPE:
             artifact_id = create_feed_cve_artifact(
                 container_id, feed, soar_rest_client, container_label
             )
