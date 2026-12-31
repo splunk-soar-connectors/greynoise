@@ -1,7 +1,7 @@
 # GreyNoise for SOAR
 
 Publisher: GreyNoise <br>
-Connector Version: 3.2.0 <br>
+Connector Version: 3.2.1 <br>
 Product Vendor: GreyNoise <br>
 Product Name: GreyNoise <br>
 Minimum Product Version: 7.0.0
