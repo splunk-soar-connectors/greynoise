@@ -1987,66 +1987,6 @@
             "versions": "EQ(*)"
         }
     ],
-    "pip39_dependencies": {
-        "wheel": [
-            {
-                "module": "ansimarkup",
-                "input_file": "wheels/py3/ansimarkup-2.2.0-py3-none-any.whl"
-            },
-            {
-                "module": "cachetools",
-                "input_file": "wheels/py3/cachetools-6.2.6-py3-none-any.whl"
-            },
-            {
-                "module": "click",
-                "input_file": "wheels/py3/click-8.1.8-py3-none-any.whl"
-            },
-            {
-                "module": "click_default_group",
-                "input_file": "wheels/shared/click_default_group-1.2.4-py2.py3-none-any.whl"
-            },
-            {
-                "module": "click_repl",
-                "input_file": "wheels/py3/click_repl-0.3.0-py3-none-any.whl"
-            },
-            {
-                "module": "colorama",
-                "input_file": "wheels/shared/colorama-0.4.6-py2.py3-none-any.whl"
-            },
-            {
-                "module": "dict2xml",
-                "input_file": "wheels/py3/dict2xml-1.7.8-py3-none-any.whl"
-            },
-            {
-                "module": "greynoise",
-                "input_file": "wheels/py3/greynoise-3.1.0-py3-none-any.whl"
-            },
-            {
-                "module": "jinja2",
-                "input_file": "wheels/py3/jinja2-3.1.6-py3-none-any.whl"
-            },
-            {
-                "module": "markupsafe",
-                "input_file": "wheels/py39/markupsafe-3.0.3-cp39-cp39-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl"
-            },
-            {
-                "module": "maxminddb",
-                "input_file": "wheels/py39/maxminddb-2.8.2-cp39-cp39-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl"
-            },
-            {
-                "module": "more_itertools",
-                "input_file": "wheels/py3/more_itertools-10.8.0-py3-none-any.whl"
-            },
-            {
-                "module": "prompt_toolkit",
-                "input_file": "wheels/py3/prompt_toolkit-3.0.52-py3-none-any.whl"
-            },
-            {
-                "module": "wcwidth",
-                "input_file": "wheels/py3/wcwidth-0.8.3-py3-none-any.whl"
-            }
-        ]
-    },
     "pip313_dependencies": {
         "wheel": [
             {
