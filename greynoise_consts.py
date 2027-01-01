@@ -1,4 +1,4 @@
-# File: greynoise_consts.py
+# This source file is greynoise_consts.py.
 #
 # Copyright (c) GreyNoise, 2019-2026
 #

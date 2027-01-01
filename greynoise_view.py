@@ -1,4 +1,4 @@
-# File: greynoise_view.py
+# This source file is greynoise_view.py.
 #
 # Copyright (c) GreyNoise, 2019-2026
 #

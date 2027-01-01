@@ -1,4 +1,4 @@
-# File: greynoise_connector.py
+# This source file is greynoise_connector.py.
 #
 # Copyright (c) GreyNoise, 2019-2026
 #

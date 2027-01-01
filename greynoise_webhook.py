@@ -1,4 +1,4 @@
-# File: greynoise_webhook.py
+# This source file is greynoise_webhook.py.
 #
 # Copyright (c) GreyNoise, 2019-2026
 #
